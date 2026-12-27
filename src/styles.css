@@ -23,7 +23,7 @@ body {
   --negBg: #f6e9e7;
   --est: #8a6d2f;
   --estBg: #f6f4ee;
-  --sh: 0 1px 2px rgba(20, 20, 18, 0.05);
+  --sh: 0 1px 2px rgba(20, 20, 18, 0.05), 0 2px 6px rgba(20, 20, 18, 0.025);
   background: var(--bg);
 }
 body[data-theme='dark'] {
@@ -95,6 +95,71 @@ input[type='text']:focus {
 }
 .hov-accS:hover {
   background: var(--accS);
+}
+
+/* shared controls */
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-variant-numeric: tabular-nums;
+}
+button {
+  transition: background-color 0.12s, border-color 0.12s, color 0.12s;
+}
+:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 1px;
+}
+.mx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--sur);
+  border: 1px solid var(--bor2);
+  color: var(--ink);
+  border-radius: 5px;
+  padding: 7px 11px;
+  font: 500 11.5px/1 'IBM Plex Sans', sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.mx-btn:hover {
+  background: var(--sur2);
+  border-color: var(--mut);
+}
+.mx-nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mx-nav:hover {
+  background: var(--sur2);
+}
+.mx-nav.on {
+  background: var(--accS);
+  color: var(--acc);
+  font-weight: 600;
+}
+.mx-kpi {
+  transition: border-color 0.12s;
+}
+.mx-kpi:hover {
+  border-color: var(--bor2);
+}
+
+/* between the phone fold and a roomy desktop the header runs out of width
+   before the company name does, so the market cap gives way first */
+@media (min-width: 861px) and (max-width: 1180px) {
+  .mx-hide-tight {
+    display: none;
+  }
 }
 
 /* On phones the document itself scrolls, so the shell only has to fill the

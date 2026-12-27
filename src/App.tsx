@@ -63,14 +63,15 @@ const panX: React.CSSProperties = { overflowX: 'auto' };
 const card: React.CSSProperties = {
   background: 'var(--sur)',
   border: '1px solid var(--bor)',
-  borderRadius: 5,
+  borderRadius: 6,
   boxShadow: 'var(--sh)',
 };
 
 const cardTitle: React.CSSProperties = {
   fontSize: 10,
   textTransform: 'uppercase',
-  letterSpacing: '.07em',
+  letterSpacing: '.08em',
+  fontWeight: 500,
   color: 'var(--mut)',
 };
 
@@ -507,65 +508,93 @@ export default function App() {
         }
       >
         {!narrow && (
-          <div style={{ padding: '18px 18px 14px', borderBottom: '1px solid var(--bor)' }}>
-            <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: '.02em' }}>
-              Market Expectations<br />Engine
+          <div style={{ padding: '17px 16px 15px', borderBottom: '1px solid var(--bor)', display: 'flex', alignItems: 'center', gap: 10 }}>
+            <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" style={{ flexShrink: 0 }}>
+              <rect width="26" height="26" rx="5" fill="var(--acc)" />
+              <path d="M6 18.5 L11 12.5 L14.5 15.5 L20 7.5" fill="none" stroke="var(--sur)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M6 18.5 H20" stroke="var(--sur)" strokeWidth="1.2" strokeDasharray="1.5 2.5" opacity=".7" />
+            </svg>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 12.5, fontWeight: 700, letterSpacing: '.01em', lineHeight: 1.25 }}>Market Expectations</div>
+              <div style={{ fontSize: 9.5, color: 'var(--mut)', fontFamily: MONO, letterSpacing: '.04em', marginTop: 2 }}>REVERSE-DCF TERMINAL</div>
             </div>
-            <div style={{ fontSize: 10, color: 'var(--mut)', fontFamily: MONO, marginTop: 4 }}>REVERSE-DCF TERMINAL</div>
           </div>
         )}
-        <div style={narrow ? { display: 'flex', gap: 2, padding: '6px 8px' } : { display: 'flex', flexDirection: 'column', gap: 1, padding: 10 }}>
-          {NAV.map(([id, label], i) => (
-            <div
-              key={id}
-              className={page === id ? undefined : 'hov-sur2'}
-              onClick={go(id)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 10, borderRadius: 4, cursor: 'pointer',
-                padding: narrow ? '8px 11px' : '8px 10px',
-                whiteSpace: narrow ? 'nowrap' : undefined,
-                background: page === id ? 'var(--accS)' : 'transparent',
-                color: page === id ? 'var(--acc)' : 'var(--ink)',
-                fontWeight: page === id ? 600 : 400,
-              }}
-            >
-              {!narrow && <span style={{ fontFamily: MONO, fontSize: 9.5, color: 'var(--mut)' }}>{'0' + (i + 1)}</span>}
-              <span style={{ fontSize: 12.5 }}>{narrow && id === 'case' ? 'Case' : label}</span>
-            </div>
-          ))}
+        <div style={narrow ? { display: 'flex', gap: 2, padding: '6px 8px' } : { display: 'flex', flexDirection: 'column', gap: 2, padding: '12px 10px' }}>
+          {NAV.map(([id, label], i) => {
+            const on = page === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                className={'mx-nav' + (on ? ' on' : '')}
+                aria-current={on ? 'page' : undefined}
+                onClick={go(id)}
+                style={{
+                  padding: narrow ? '8px 11px' : '8px 10px 8px 12px',
+                  whiteSpace: narrow ? 'nowrap' : undefined,
+                  boxShadow: on ? (narrow ? 'inset 0 -2px 0 var(--acc)' : 'inset 2px 0 0 var(--acc)') : 'none',
+                }}
+              >
+                {!narrow && <span style={{ fontFamily: MONO, fontSize: 9.5, color: on ? 'var(--acc)' : 'var(--mut)', opacity: on ? 0.8 : 1 }}>{'0' + (i + 1)}</span>}
+                <span style={{ fontSize: 12.5 }}>{narrow && id === 'case' ? 'Case' : label}</span>
+              </button>
+            );
+          })}
         </div>
         {!narrow && (
-          <div style={{ marginTop: 'auto', padding: '14px 18px', borderTop: '1px solid var(--bor)', fontSize: 10, color: 'var(--mut)' }}>
-            {c.live ? 'Live data · Alpha Vantage' : 'Mock dataset'} · {c.ccy}
-            <br />Model v1.2 — live API
+          <div style={{ marginTop: 'auto', padding: '13px 16px', borderTop: '1px solid var(--bor)', fontSize: 10.5, color: 'var(--mut)', display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ width: 6, height: 6, borderRadius: 3, flexShrink: 0, background: c.live ? 'var(--pos)' : 'var(--est)' }} />
+            <span>
+              {c.live ? 'Live data · Alpha Vantage' : 'Mock dataset'} · {c.ccy}
+              <br />Model v1.2
+            </span>
           </div>
         )}
       </nav>
       <div data-app-col="1" style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, minHeight: 0 }}>
-        <header style={{ minHeight: narrow ? 0 : 58, flexShrink: 0, background: 'var(--sur)', borderBottom: '1px solid var(--bor)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: narrow ? '5px 12px' : '8px 16px', padding: narrow ? '8px 12px' : '8px 22px', minWidth: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, minWidth: 0, maxWidth: narrow ? '100%' : undefined, whiteSpace: 'nowrap' }}>
-            <span style={{ fontFamily: MONO, fontWeight: 600, fontSize: 15 }}>{c.ticker}</span>
-            <span style={{ fontWeight: 500, overflow: narrow ? 'hidden' : undefined, textOverflow: narrow ? 'ellipsis' : undefined }}>{c.name}</span>
-            {!narrow && <span style={{ fontSize: 11, color: 'var(--mut)' }}>{c.meta}</span>}
+        <header style={{ minHeight: narrow ? 0 : 60, flexShrink: 0, background: 'var(--sur)', borderBottom: '1px solid var(--bor)', display: 'flex', flexWrap: narrow ? 'wrap' : 'nowrap', alignItems: 'center', gap: narrow ? '8px 14px' : 18, padding: narrow ? '10px 12px' : '0 22px', minWidth: 0 }}>
+          <div style={{ minWidth: 0, flex: narrow ? '1 1 100%' : '0 1 auto' }}>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 9, minWidth: 0, whiteSpace: 'nowrap' }}>
+              <span style={{ fontFamily: MONO, fontWeight: 600, fontSize: 15, letterSpacing: '.01em' }}>{c.ticker}</span>
+              <span style={{ fontWeight: 500, fontSize: 13.5, overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.name}</span>
+              <span
+                style={{
+                  fontFamily: MONO, fontSize: 9, letterSpacing: '.06em', padding: '1px 5px', borderRadius: 3, flexShrink: 0, alignSelf: 'center',
+                  color: c.live ? 'var(--pos)' : 'var(--est)', background: c.live ? 'var(--posBg)' : 'var(--estBg)',
+                  border: '1px solid ' + (c.live ? 'var(--pos)' : 'var(--est)'), opacity: 0.9,
+                }}
+              >
+                {c.live ? 'LIVE' : 'MOCK'}
+              </span>
+            </div>
+            <div style={{ fontSize: 10.5, color: loadingSym || peerBusy ? 'var(--acc)' : 'var(--mut)', marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {!(loadingSym || peerBusy) && c.meta ? c.meta + ' · ' : ''}
+              {loadingSym
+                ? 'Loading ' + loadingSym + '…'
+                : peerBusy
+                  ? `Loading peers ${Math.min(peerBusy.done + 1, peerBusy.total)}/${peerBusy.total}…`
+                  : 'Updated ' + c.updated}
+            </div>
           </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, fontFamily: MONO, whiteSpace: 'nowrap' }}>
-            <span style={{ fontSize: 16, fontWeight: 600 }}>{PRICE.toFixed(2)}</span>
-            <span style={{ fontSize: 12, color: c.chgPos ? 'var(--pos)' : 'var(--neg)' }}>{c.chg}</span>
+          {!narrow && <div style={{ width: 1, height: 28, background: 'var(--bor)', flexShrink: 0 }} />}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: MONO, whiteSpace: 'nowrap', flexShrink: 0 }}>
+            <span style={{ fontSize: 18, fontWeight: 600, letterSpacing: '-.01em' }}>{PRICE.toFixed(2)}</span>
+            <span style={{ fontSize: 11, fontWeight: 500, padding: '2px 6px', borderRadius: 3, color: c.chgPos ? 'var(--pos)' : 'var(--neg)', background: c.chgPos ? 'var(--posBg)' : 'var(--negBg)' }}>{c.chg}</span>
           </div>
-          <div style={{ fontSize: 11, color: 'var(--mut)', whiteSpace: 'nowrap' }}>
-            Mkt cap <span style={{ fontFamily: MONO, color: 'var(--ink)' }}>{c.ccy + ' ' + fB(mcapM) + 'bn'}</span>
+          <div className="mx-hide-tight" style={{ whiteSpace: 'nowrap', flexShrink: 0, lineHeight: 1.3 }}>
+            <div style={{ fontSize: 9, textTransform: 'uppercase', letterSpacing: '.07em', color: 'var(--mut)' }}>Mkt cap</div>
+            <div style={{ fontFamily: MONO, fontSize: 12 }}>{c.ccy + ' ' + fB(mcapM) + 'bn'}</div>
           </div>
-          <div style={{ fontSize: 10.5, color: 'var(--mut)', whiteSpace: 'nowrap' }}>
-            {loadingSym
-              ? 'Loading ' + loadingSym + '…'
-              : peerBusy
-                ? `Loading peers ${Math.min(peerBusy.done + 1, peerBusy.total)}/${peerBusy.total}…`
-                : 'Updated ' + c.updated + (c.live ? ' · live' : ' · mock')}
-          </div>
-          <div data-print-hide="1" style={{ marginLeft: narrow ? 0 : 'auto', flex: narrow ? '1 1 100%' : undefined, position: 'relative', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div data-print-hide="1" style={{ marginLeft: narrow ? 0 : 'auto', flex: narrow ? '1 1 100%' : '0 8 240px', minWidth: narrow ? 0 : 104, position: 'relative', display: 'flex', alignItems: 'center' }}>
+            <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style={{ position: 'absolute', left: 10, pointerEvents: 'none', color: 'var(--mut)' }}>
+              <circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+              <path d="M10.6 10.6 L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+            </svg>
             <input
               type="text"
-              placeholder="Search companies…"
+              aria-label="Search companies"
+              placeholder="Search company or ticker…"
               value={searchQ}
               onChange={e => {
                 setSearchQ(e.target.value);
@@ -573,10 +602,10 @@ export default function App() {
               }}
               onFocus={() => setSearchOpen(true)}
               onBlur={() => setTimeout(() => setSearchOpen(false), 180)}
-              style={{ background: 'var(--bg)', border: '1px solid var(--bor2)', borderRadius: 4, color: 'var(--ink)', fontSize: 12, padding: '6px 10px', width: narrow ? '100%' : 150, maxWidth: narrow ? undefined : '26vw', minWidth: 0, fontFamily: SANS }}
+              style={{ background: 'var(--bg)', border: '1px solid var(--bor2)', borderRadius: 5, color: 'var(--ink)', fontSize: 12, padding: '7px 10px 7px 29px', width: '100%', boxSizing: 'border-box', minWidth: 0, fontFamily: SANS }}
             />
             {searchOpen && (
-              <div style={{ position: 'absolute', top: 34, right: 0, width: 300, maxWidth: 'calc(100vw - 24px)', background: 'var(--sur)', border: '1px solid var(--bor2)', borderRadius: 5, boxShadow: '0 8px 24px rgba(0,0,0,.14)', zIndex: 50, overflow: 'hidden' }}>
+              <div style={{ position: 'absolute', top: 38, right: 0, width: 320, maxWidth: 'calc(100vw - 24px)', background: 'var(--sur)', border: '1px solid var(--bor2)', borderRadius: 5, boxShadow: '0 8px 24px rgba(0,0,0,.14)', zIndex: 50, overflow: 'hidden' }}>
                 {loadErr && (
                   <div style={{ padding: '8px 12px', borderBottom: '1px solid var(--bor)', fontSize: 11, color: 'var(--neg)', background: 'var(--negBg)' }}>{loadErr}</div>
                 )}
@@ -603,37 +632,54 @@ export default function App() {
               </div>
             )}
           </div>
-          <button
-            data-print-hide="1"
-            className="hov-sur2"
-            onClick={() => setTimeout(() => window.print(), 60)}
-            title="Print / save the current view as PDF"
-            style={{ background: 'var(--sur)', border: '1px solid var(--bor2)', color: 'var(--ink)', borderRadius: 4, padding: '6px 12px', fontSize: 11.5, cursor: 'pointer', fontFamily: SANS }}
-          >
-            Export
-          </button>
-          <button
-            data-print-hide="1"
-            className="hov-ink"
-            onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
-            style={{ background: 'var(--sur)', border: '1px solid var(--bor2)', color: 'var(--mut)', borderRadius: 4, padding: '6px 12px', fontSize: 11.5, cursor: 'pointer', fontFamily: SANS }}
-          >
-            {theme === 'light' ? 'Dark' : 'Light'}
-          </button>
-          <div data-print-hide="1" style={{ position: 'relative', marginLeft: narrow ? 'auto' : undefined }}>
+          <div data-print-hide="1" style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, position: 'relative', flex: narrow ? '1 1 100%' : undefined }}>
             <button
-              className="hov-ink"
+              type="button"
+              className="mx-btn"
+              onClick={() => setTimeout(() => window.print(), 60)}
+              title="Print / save the current view as PDF"
+            >
+              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 2 V10 M4.8 7 L8 10.2 L11.2 7 M3 13.5 H13" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Export
+            </button>
+            <button
+              type="button"
+              className="mx-btn"
+              onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}
+              title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+              aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+              style={{ padding: narrow ? '7px 10px' : '7px 9px' }}
+            >
+              {theme === 'light' ? (
+                <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M13.2 9.6 A5.6 5.6 0 1 1 6.4 2.8 A4.4 4.4 0 0 0 13.2 9.6 Z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                </svg>
+              ) : (
+                <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true">
+                  <circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                  <path d="M8 1.5 V3 M8 13 V14.5 M1.5 8 H3 M13 8 H14.5 M3.4 3.4 L4.5 4.5 M11.5 11.5 L12.6 12.6 M3.4 12.6 L4.5 11.5 M11.5 4.5 L12.6 3.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+              )}
+              {narrow && (theme === 'light' ? 'Dark' : 'Light')}
+            </button>
+            <button
+              type="button"
+              className="mx-btn"
               onClick={() => {
                 setKeyDraft(apiKey);
                 setKeyOpen(!keyOpen);
               }}
-              title="Configure the Alpha Vantage API key used for live data"
-              style={{ background: 'var(--sur)', border: '1px solid var(--bor2)', color: apiKey ? 'var(--pos)' : 'var(--mut)', borderRadius: 4, padding: '6px 12px', fontSize: 11.5, cursor: 'pointer', fontFamily: SANS }}
+              aria-expanded={keyOpen}
+              title={apiKey ? 'Live data: using your own Alpha Vantage key' : 'Live data: using the shared key — click to set your own'}
+              style={{ marginLeft: narrow ? 'auto' : undefined }}
             >
-              {apiKey ? 'API ●' : 'API ○'}
+              <span style={{ width: 6, height: 6, borderRadius: 3, background: apiKey ? 'var(--pos)' : 'var(--bor2)' }} />
+              API
             </button>
             {keyOpen && (
-              <div style={{ position: 'absolute', top: 34, right: 0, width: 318, boxSizing: 'border-box', maxWidth: 'calc(100vw - 24px)', background: 'var(--sur)', border: '1px solid var(--bor2)', borderRadius: 5, boxShadow: '0 8px 24px rgba(0,0,0,.14)', zIndex: 50, padding: '12px 14px' }}>
+              <div style={{ position: 'absolute', top: 40, right: 0, width: 318, boxSizing: 'border-box', maxWidth: 'calc(100vw - 24px)', background: 'var(--sur)', border: '1px solid var(--bor2)', borderRadius: 5, boxShadow: '0 8px 24px rgba(0,0,0,.14)', zIndex: 50, padding: '12px 14px' }}>
                 <div style={{ ...cardTitle, marginBottom: 6 }}>Live data · Alpha Vantage</div>
                 <div style={{ fontSize: 11, color: 'var(--mut)', marginBottom: 8 }}>
                   Live loads use this site’s shared key by default. Paste your own free key from{' '}
@@ -781,17 +827,17 @@ function OverviewPage(P: any) {
   return (
     <>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px 12px', marginBottom: 16 }}>
-        <h1 style={{ fontSize: 19, fontWeight: 600, margin: 0 }}>Company overview</h1>
+        <h1 style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-.012em', margin: 0 }}>Company overview</h1>
         <span style={{ fontSize: 11, color: 'var(--mut)' }}>
           {'FY' + c.fy0 + 'A reported · FY' + (c.fy0 + 1) + 'E ' + (c.live ? 'extrapolated' : 'consensus')}
         </span>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: cols(narrow, 'repeat(5,1fr)', 'repeat(2,minmax(0,1fr))'), gap: 10, marginBottom: 10 }}>
         {ovMetrics.map((m: any) => (
-          <div key={m.l} title={m.tip} style={{ ...card, padding: '12px 14px' }}>
-            <div style={{ ...cardTitle, marginBottom: 6 }}>{m.l}</div>
-            <div style={{ fontFamily: MONO, fontSize: 18, fontWeight: 600 }}>{m.v}</div>
-            <div style={{ fontSize: 10.5, color: m.subCol, marginTop: 3, fontFamily: MONO }}>{m.sub}</div>
+          <div key={m.l} title={m.tip} className="mx-kpi" style={{ ...card, padding: '13px 15px 12px' }}>
+            <div style={{ ...cardTitle, marginBottom: 7 }}>{m.l}</div>
+            <div style={{ fontFamily: MONO, fontSize: 19, fontWeight: 600, letterSpacing: '-.015em', lineHeight: 1.2 }}>{m.v}</div>
+            <div style={{ fontSize: 10.5, color: m.subCol, marginTop: 5, fontFamily: MONO }}>{m.sub}</div>
           </div>
         ))}
       </div>
@@ -929,7 +975,7 @@ function ExpectationsPage(P: any) {
   return (
     <>
       <div style={{ marginBottom: 16 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 600, margin: '0 0 4px' }}>What does the current share price imply?</h1>
+        <h1 style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-.012em', margin: '0 0 4px' }}>What does the current share price imply?</h1>
         <div style={{ fontSize: 12.5, color: 'var(--mut)' }}>
           Reverse DCF — instead of estimating value, solve for the expectations embedded in {ccy} {PRICE.toFixed(2)}.
         </div>
@@ -1180,7 +1226,7 @@ function FinancialsPage(P: any) {
   return (
     <>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px 12px', marginBottom: 14 }}>
-        <h1 style={{ fontSize: 19, fontWeight: 600, margin: 0 }}>Financial model</h1>
+        <h1 style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-.012em', margin: 0 }}>Financial model</h1>
         <div style={{ display: 'flex', gap: 2, background: 'var(--sur)', border: '1px solid var(--bor)', borderRadius: 5, padding: 3 }}>
           {(narrow
             ? ([['is', 'Income'], ['bs', 'Balance'], ['cf', 'Cash flow'], ['kpi', 'KPIs']] as [FinTab, string][])
@@ -1228,7 +1274,7 @@ function ScenariosPage(P: any) {
   return (
     <>
       <div style={{ marginBottom: 14 }}>
-        <h1 style={{ fontSize: 19, fontWeight: 600, margin: '0 0 4px' }}>Scenario engine</h1>
+        <h1 style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-.012em', margin: '0 0 4px' }}>Scenario engine</h1>
         <div style={{ fontSize: 12, color: 'var(--mut)' }}>
           Each scenario runs the full DCF. Adjust assumptions per scenario; outputs update immediately.
         </div>
@@ -1417,7 +1463,7 @@ function ValuationPage(P: any) {
 
   return (
     <>
-      <h1 style={{ fontSize: 19, fontWeight: 600, margin: '0 0 14px' }}>Valuation</h1>
+      <h1 style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-.012em', margin: '0 0 14px' }}>Valuation</h1>
       <div style={{ display: 'grid', gridTemplateColumns: cols(narrow, '1fr 1.3fr'), gap: 10, marginBottom: 10 }}>
         <div style={{ ...card, padding: '16px 18px' }}>
           <div style={{ ...cardTitle, marginBottom: 10 }}>DCF build-up (your Expectations assumptions)</div>
@@ -1510,7 +1556,7 @@ function PeersPage(P: any) {
   return (
     <>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
-        <h1 style={{ fontSize: 19, fontWeight: 600, margin: 0 }}>Peer analysis</h1>
+        <h1 style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-.012em', margin: 0 }}>Peer analysis</h1>
         <span style={{ fontSize: 11, color: 'var(--mut)' }}>
           {peerSet.live
             ? peerSet.peers.length
@@ -1653,7 +1699,7 @@ function CasePage(P: any) {
   return (
     <>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px 12px', marginBottom: 16 }}>
-        <h1 style={{ fontSize: 19, fontWeight: 600, margin: 0 }}>Investment case</h1>
+        <h1 style={{ fontSize: 20, fontWeight: 600, letterSpacing: '-.012em', margin: 0 }}>Investment case</h1>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <span style={{ fontSize: 11, color: 'var(--mut)' }}>Rating</span>
           <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '.06em', padding: '3px 10px', borderRadius: 3, background: 'var(--estBg)', color: 'var(--est)', fontFamily: MONO }}>{c.rating}</span>
